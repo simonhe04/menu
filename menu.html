@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大米三文鱼 · 专属菜单</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;600&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --rice:#FAF4E7;
+    --rice-deep:#F2E7D2;
+    --salmon:#EE7B5F;
+    --salmon-deep:#D95F42;
+    --salmon-pale:#F6C9B4;
+    --seaweed:#2E3A2C;
+    --soy:#5B3B26;
+    --gold:#C79A44;
+    --sage:#7C8B5E;
+    --ink:#3A2A1D;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Noto Sans SC',sans-serif;
+    background:var(--rice);
+    color:var(--ink);
+    overflow-x:hidden;
+  }
+  .scroller{
+    height:100vh;
+    overflow-y:scroll;
+    scroll-snap-type:y mandatory;
+  }
+  section{
+    min-height:100vh;
+    scroll-snap-align:start;
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    padding:6vh 8vw;
+    overflow:hidden;
+  }
+
+  /* ---------- decorative grain texture ---------- */
+  .grain{
+    position:absolute;inset:0;
+    background-image:radial-gradient(rgba(90,60,30,0.035) 1px, transparent 1px);
+    background-size:14px 14px;
+    pointer-events:none;
+  }
+
+  /* ---------- brush blob ---------- */
+  .blob{
+    position:absolute;
+    border-radius:50%;
+    filter:blur(60px);
+    opacity:0.55;
+    pointer-events:none;
+    transition:transform 0.1s linear;
+  }
+
+  /* ---------- HERO ---------- */
+  #hero{
+    align-items:center;
+    text-align:center;
+    background:radial-gradient(ellipse at 50% 30%, var(--rice-deep) 0%, var(--rice) 65%);
+  }
+  #hero .blob{width:520px;height:520px;background:var(--salmon-pale);top:-120px;left:-140px;}
+  #hero .blob2{width:420px;height:420px;background:var(--sage);opacity:0.25;bottom:-140px;right:-100px;}
+  .eyebrow{
+    font-family:'Caveat',cursive;
+    font-size:clamp(1.3rem,2.2vw,1.9rem);
+    color:var(--salmon-deep);
+    letter-spacing:1px;
+    margin-bottom:0.6rem;
+  }
+  .hero-title{
+    font-family:'Noto Serif SC',serif;
+    font-weight:900;
+    font-size:clamp(2.6rem,8vw,5.4rem);
+    color:var(--ink);
+    line-height:1.15;
+    position:relative;
+    z-index:2;
+  }
+  .hero-title .emoji{font-size:0.75em;vertical-align:-0.08em;}
+  .hero-sub{
+    margin-top:1.4rem;
+    font-size:clamp(1rem,1.6vw,1.2rem);
+    color:var(--soy);
+    letter-spacing:2px;
+    font-weight:400;
+    opacity:0.85;
+  }
+  .divider{
+    width:70px;height:3px;
+    background:var(--salmon);
+    margin:1.8rem auto;
+    border-radius:2px;
+    position:relative;
+  }
+  .divider::after{
+    content:'';
+    position:absolute;left:50%;top:-4px;
+    width:11px;height:11px;
+    background:var(--gold);
+    border-radius:50%;
+    transform:translateX(-50%);
+  }
+  .scroll-cue{
+    position:absolute;
+    bottom:5vh;left:50%;
+    transform:translateX(-50%);
+    font-size:0.8rem;
+    color:var(--soy);
+    letter-spacing:3px;
+    opacity:0.6;
+    display:flex;flex-direction:column;align-items:center;gap:6px;
+  }
+  .scroll-cue .arrow{
+    width:14px;height:14px;
+    border-right:2px solid var(--soy);
+    border-bottom:2px solid var(--soy);
+    transform:rotate(45deg);
+    animation:bob 1.8s ease-in-out infinite;
+  }
+  @keyframes bob{
+    0%,100%{transform:rotate(45deg) translate(0,0);}
+    50%{transform:rotate(45deg) translate(4px,4px);}
+  }
+
+  /* ---------- SECTION HEADER (shared) ---------- */
+  .sec-head{
+    display:flex;
+    align-items:baseline;
+    gap:1.1rem;
+    margin-bottom:3rem;
+    position:relative;
+    z-index:2;
+  }
+  .sec-num{
+    font-family:'Noto Serif SC',serif;
+    font-size:1rem;
+    color:var(--rice);
+    background:var(--ink);
+    width:2.6rem;height:2.6rem;
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+    font-weight:600;
+  }
+  .sec-cn{
+    font-family:'Noto Serif SC',serif;
+    font-weight:700;
+    font-size:clamp(2.2rem,5vw,3.6rem);
+    color:var(--ink);
+  }
+  .sec-en{
+    font-family:'Caveat',cursive;
+    font-size:1.4rem;
+    color:var(--soy);
+    opacity:0.75;
+  }
+
+  /* ---------- MENU LIST ---------- */
+  .menu-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    gap:0.4rem 3rem;
+    position:relative;
+    z-index:2;
+    max-width:1100px;
+  }
+  .dish{
+    padding:0.9rem 0;
+    border-bottom:1px dashed rgba(58,42,29,0.22);
+    font-size:clamp(1rem,1.7vw,1.25rem);
+    font-weight:500;
+    color:var(--ink);
+    opacity:0;
+    transform:translateY(18px);
+    transition:opacity 0.6s ease, transform 0.6s ease;
+    display:flex;
+    align-items:center;
+    gap:0.6rem;
+  }
+  .dish::before{
+    content:'';
+    width:6px;height:6px;
+    border-radius:50%;
+    background:var(--salmon);
+    flex-shrink:0;
+  }
+  section.in-view .dish{
+    opacity:1;
+    transform:translateY(0);
+  }
+  /* stagger */
+  .menu-grid .dish:nth-child(1){transition-delay:0.05s;}
+  .menu-grid .dish:nth-child(2){transition-delay:0.11s;}
+  .menu-grid .dish:nth-child(3){transition-delay:0.17s;}
+  .menu-grid .dish:nth-child(4){transition-delay:0.23s;}
+  .menu-grid .dish:nth-child(5){transition-delay:0.29s;}
+  .menu-grid .dish:nth-child(6){transition-delay:0.35s;}
+  .menu-grid .dish:nth-child(7){transition-delay:0.41s;}
+  .menu-grid .dish:nth-child(8){transition-delay:0.47s;}
+  .menu-grid .dish:nth-child(9){transition-delay:0.53s;}
+  .menu-grid .dish:nth-child(10){transition-delay:0.59s;}
+  .menu-grid .dish:nth-child(11){transition-delay:0.65s;}
+  .menu-grid .dish:nth-child(12){transition-delay:0.71s;}
+  .menu-grid .dish:nth-child(13){transition-delay:0.77s;}
+  .menu-grid .dish:nth-child(14){transition-delay:0.83s;}
+  .menu-grid .dish:nth-child(15){transition-delay:0.89s;}
+  .menu-grid .dish:nth-child(16){transition-delay:0.95s;}
+
+  /* ---------- individual section themes ---------- */
+  #cold{background:linear-gradient(180deg,var(--rice) 0%, #F3EEDD 100%);}
+  #cold .blob{width:460px;height:460px;background:var(--sage);top:-160px;right:-160px;opacity:0.3;}
+
+  #home{background:linear-gradient(180deg,#F3EEDD 0%, var(--rice) 100%);}
+  #home .blob{width:520px;height:520px;background:var(--salmon-pale);bottom:-200px;left:-180px;opacity:0.45;}
+
+  #grill{background:linear-gradient(180deg, #2E241C 0%, #3A2A1D 100%);}
+  #grill .sec-cn, #grill .sec-num{color:var(--rice);}
+  #grill .sec-num{background:var(--salmon);color:var(--ink);}
+  #grill .sec-en{color:var(--salmon-pale);}
+  #grill .dish{color:var(--rice);}
+  #grill .dish::before{background:var(--gold);}
+  #grill .blob{width:480px;height:480px;background:var(--salmon-deep);top:-140px;left:50%;opacity:0.4;}
+
+  #staple{background:linear-gradient(180deg,var(--rice) 0%, #F3EEDD 100%);}
+  #staple .blob{width:440px;height:440px;background:var(--gold);opacity:0.28;bottom:-150px;right:-120px;}
+
+  #dessert{background:linear-gradient(180deg,#F3EEDD 0%, var(--rice) 100%);}
+  #dessert .blob{width:500px;height:500px;background:var(--salmon-pale);top:-180px;right:-160px;opacity:0.4;}
+
+  /* ---------- WHEEL ---------- */
+  #wheel{
+    background:linear-gradient(180deg, var(--rice) 0%, #F3EEDD 100%);
+    align-items:center;
+  }
+  #wheel .blob{width:480px;height:480px;background:var(--gold);opacity:0.25;top:-160px;left:-140px;}
+  .wheel-wrap{
+    position:relative;z-index:2;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    width:100%;
+  }
+  .wheel-stage{
+    position:relative;
+    width:min(78vw,460px);
+    height:min(78vw,460px);
+    margin-top:1.5rem;
+  }
+  .pointer{
+    position:absolute;
+    top:-14px;left:50%;
+    transform:translateX(-50%);
+    width:0;height:0;
+    border-left:14px solid transparent;
+    border-right:14px solid transparent;
+    border-top:26px solid var(--salmon-deep);
+    z-index:5;
+    filter:drop-shadow(0 2px 3px rgba(0,0,0,0.25));
+  }
+  .wheel-hub{
+    position:absolute;
+    top:50%;left:50%;
+    transform:translate(-50%,-50%);
+    width:64px;height:64px;
+    border-radius:50%;
+    background:var(--rice);
+    border:4px solid var(--salmon-deep);
+    z-index:4;
+    display:flex;align-items:center;justify-content:center;
+    font-size:1.6rem;
+    box-shadow:0 2px 8px rgba(58,42,29,0.25);
+  }
+  #wheelCanvas{
+    width:100%;height:100%;
+    border-radius:50%;
+    box-shadow:0 8px 30px rgba(58,42,29,0.28);
+    transition:transform 4.5s cubic-bezier(0.12,0.72,0.15,1);
+  }
+  .spin-btn{
+    margin-top:2rem;
+    padding:0.9rem 2.6rem;
+    font-family:'Noto Serif SC',serif;
+    font-weight:700;
+    font-size:1.15rem;
+    color:var(--rice);
+    background:var(--salmon-deep);
+    border:none;
+    border-radius:40px;
+    cursor:pointer;
+    letter-spacing:2px;
+    box-shadow:0 6px 18px rgba(217,95,66,0.35);
+    transition:transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .spin-btn:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(217,95,66,0.45);}
+  .spin-btn:active{transform:translateY(0);}
+  .spin-btn:disabled{opacity:0.6;cursor:not-allowed;transform:none;}
+  .wheel-result{
+    margin-top:1.6rem;
+    min-height:2.4rem;
+    font-family:'Noto Serif SC',serif;
+    font-size:clamp(1.2rem,3vw,1.6rem);
+    font-weight:700;
+    color:var(--ink);
+    opacity:0;
+    transform:translateY(8px);
+    transition:opacity 0.5s ease, transform 0.5s ease;
+  }
+  .wheel-result.show{opacity:1;transform:translateY(0);}
+  .wheel-legend{
+    display:flex;flex-wrap:wrap;
+    gap:0.5rem 1.4rem;
+    justify-content:center;
+    margin-top:2.2rem;
+    max-width:640px;
+  }
+  .wheel-legend span{
+    font-size:0.85rem;
+    color:var(--soy);
+    display:flex;align-items:center;gap:6px;
+  }
+  .wheel-legend i{
+    width:10px;height:10px;border-radius:50%;display:inline-block;
+  }
+
+  #end{
+    align-items:center;text-align:center;
+    background:var(--ink);
+  }
+  #end .blob{width:600px;height:600px;background:var(--salmon-deep);opacity:0.35;top:-200px;left:calc(50% - 300px);}
+  #end p.msg{
+    font-family:'Noto Serif SC',serif;
+    font-size:clamp(1.6rem,4vw,2.6rem);
+    color:var(--rice);
+    position:relative;z-index:2;
+    font-weight:600;
+  }
+  #end .sub{
+    font-family:'Caveat',cursive;
+    color:var(--salmon-pale);
+    font-size:1.3rem;
+    margin-top:1rem;
+    position:relative;z-index:2;
+  }
+
+  /* progress dots */
+  .nav-dots{
+    position:fixed;
+    right:22px;top:50%;
+    transform:translateY(-50%);
+    display:flex;flex-direction:column;gap:12px;
+    z-index:50;
+  }
+  .nav-dots a{
+    width:9px;height:9px;
+    border-radius:50%;
+    background:rgba(58,42,29,0.25);
+    display:block;
+    transition:background 0.3s, transform 0.3s;
+  }
+  .nav-dots a.active{
+    background:var(--salmon);
+    transform:scale(1.4);
+  }
+  @media (max-width:640px){
+    .nav-dots{display:none;}
+    section{padding:8vh 6vw;}
+  }
+</style>
+</head>
+<body>
+
+<div class="nav-dots" id="navDots">
+  <a href="#hero" class="active"></a>
+  <a href="#cold"></a>
+  <a href="#home"></a>
+  <a href="#grill"></a>
+  <a href="#staple"></a>
+  <a href="#dessert"></a>
+  <a href="#wheel"></a>
+  <a href="#end"></a>
+</div>
+
+<div class="scroller" id="scroller">
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="blob"></div>
+    <div class="blob blob2"></div>
+    <div class="grain"></div>
+    <div class="eyebrow">home kitchen · 私房菜单</div>
+    <h1 class="hero-title">大米<span class="emoji">🍚</span>三文鱼<span class="emoji">🍣</span><br>专属菜单</h1>
+    <div class="divider"></div>
+    <p class="hero-sub">凉菜 · 家常菜 · GRILL · 主食 · 甜品</p>
+    <div class="scroll-cue">向下滑动<div class="arrow"></div></div>
+  </section>
+
+  <!-- 凉菜 -->
+  <section id="cold">
+    <div class="blob"></div>
+    <div class="grain"></div>
+    <div class="sec-head">
+      <span class="sec-num">01</span>
+      <span class="sec-cn">凉菜</span>
+      <span class="sec-en">cold starters</span>
+    </div>
+    <div class="menu-grid">
+      <div class="dish">柠檬手撕鸡</div>
+      <div class="dish">凉拌豆腐皮</div>
+      <div class="dish">皮蛋豆腐 / 小葱拌豆腐</div>
+      <div class="dish">擂椒皮蛋</div>
+    </div>
+  </section>
+
+  <!-- 家常菜 -->
+  <section id="home">
+    <div class="blob"></div>
+    <div class="grain"></div>
+    <div class="sec-head">
+      <span class="sec-num">02</span>
+      <span class="sec-cn">家常菜</span>
+      <span class="sec-en">home-style</span>
+    </div>
+    <div class="menu-grid">
+      <div class="dish">西红柿炒鸡蛋</div>
+      <div class="dish">醋溜白菜 / 卷心菜</div>
+      <div class="dish">红烧肉</div>
+      <div class="dish">红烧 / 糖醋排骨</div>
+      <div class="dish">可乐鸡翅</div>
+      <div class="dish">酱油煎蛋 / 公瑾爆蛋</div>
+      <div class="dish">酸菜五花肉</div>
+      <div class="dish">金汤 / 番茄 / 洋葱肥牛</div>
+      <div class="dish">蒜爆油菜</div>
+      <div class="dish">西葫芦鸡蛋木耳</div>
+      <div class="dish">青椒土豆片</div>
+      <div class="dish">番茄 / 麻婆豆腐</div>
+      <div class="dish">水油焖菜（可自选配菜）</div>
+      <div class="dish">冬瓜蛤蜊汤</div>
+      <div class="dish">麻辣烫 / 麻辣香锅（可自选配菜）</div>
+    </div>
+  </section>
+
+  <!-- GRILL -->
+  <section id="grill">
+    <div class="blob"></div>
+    <div class="grain"></div>
+    <div class="sec-head">
+      <span class="sec-num">03</span>
+      <span class="sec-cn">烧烤</span>
+      <span class="sec-en">grill</span>
+    </div>
+    <div class="menu-grid">
+      <div class="dish">煎牛排 / 烤羊排</div>
+      <div class="dish">烤茄子</div>
+      <div class="dish">烤土豆</div>
+      <div class="dish">煎三文鱼</div>
+      <div class="dish">青椒牛肉碗</div>
+    </div>
+  </section>
+
+  <!-- 主食 -->
+  <section id="staple">
+    <div class="blob"></div>
+    <div class="grain"></div>
+    <div class="sec-head">
+      <span class="sec-num">04</span>
+      <span class="sec-cn">主食</span>
+      <span class="sec-en">mains &amp; carbs</span>
+    </div>
+    <div class="menu-grid">
+      <div class="dish">Simon 牌蛋炒饭</div>
+      <div class="dish">Ohio 版意面</div>
+      <div class="dish">呆呆牌山东大饺子</div>
+      <div class="dish">鸡蛋抱煎饺</div>
+    </div>
+  </section>
+
+  <!-- 甜品 -->
+  <section id="dessert">
+    <div class="blob"></div>
+    <div class="grain"></div>
+    <div class="sec-head">
+      <span class="sec-num">05</span>
+      <span class="sec-cn">甜品</span>
+      <span class="sec-en">something sweet</span>
+    </div>
+    <div class="menu-grid">
+      <div class="dish">Simon 牌蛋挞</div>
+      <div class="dish">酒酿小圆子</div>
+      <div class="dish">呆呆牌 S'mores</div>
+      <div class="dish">银耳羹</div>
+      <div class="dish">苹果姜茶 / 橘子茶</div>
+      <div class="dish">汤圆</div>
+    </div>
+  </section>
+
+  <!-- 大转盘 -->
+  <section id="wheel">
+    <div class="blob"></div>
+    <div class="grain"></div>
+    <div class="sec-head">
+      <span class="sec-num">06</span>
+      <span class="sec-cn">今天吃什么</span>
+      <span class="sec-en">spin the wheel</span>
+    </div>
+
+    <div class="wheel-wrap">
+      <div class="wheel-stage">
+        <div class="pointer"></div>
+        <canvas id="wheelCanvas" width="920" height="920"></canvas>
+        <div class="wheel-hub">🍚</div>
+      </div>
+      <button class="spin-btn" id="spinBtn">转一下 🎲</button>
+      <div class="wheel-result" id="wheelResult"></div>
+      <div class="wheel-legend" id="wheelLegend"></div>
+    </div>
+  </section>
+
+  <!-- END -->
+  <section id="end">
+    <div class="blob"></div>
+    <p class="msg">今天想吃点什么呢？🍚🍣</p>
+    <p class="sub">— 大米三文鱼小厨房</p>
+  </section>
+
+</div>
+
+<script>
+  // scroll-triggered reveal
+  const sections = document.querySelectorAll('section');
+  const dots = document.querySelectorAll('.nav-dots a');
+
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        entry.target.classList.add('in-view');
+        const id = entry.target.id;
+        dots.forEach(d=>{
+          d.classList.toggle('active', d.getAttribute('href') === '#'+id);
+        });
+      }
+    });
+  }, {threshold:0.4});
+
+  sections.forEach(s=>io.observe(s));
+
+  // ---------- 大转盘 ----------
+  const categories = [
+    { name:'凉菜',   color:'#7C8B5E', text:'#FAF4E7', items:['柠檬手撕鸡','凉拌豆腐皮','皮蛋豆腐/小葱拌豆腐','擂椒皮蛋'] },
+    { name:'家常菜', color:'#F6C9B4', text:'#3A2A1D', items:['西红柿炒鸡蛋','醋溜白菜/卷心菜','红烧肉','红烧/糖醋排骨','可乐鸡翅','酱油煎蛋/公瑾爆蛋','酸菜五花肉','金汤/番茄/洋葱肥牛','蒜爆油菜','西葫芦鸡蛋木耳','青椒土豆片','番茄/麻婆豆腐','水油焖菜','冬瓜蛤蜊汤','麻辣烫/麻辣香锅'] },
+    { name:'烧烤',   color:'#3A2A1D', text:'#FAF4E7', items:['煎牛排/烤羊排','烤茄子','烤土豆','煎三文鱼','青椒牛肉碗'] },
+    { name:'主食',   color:'#C79A44', text:'#3A2A1D', items:['Simon牌蛋炒饭','Ohio版意面','呆呆牌山东大饺子','鸡蛋抱煎饺'] },
+    { name:'甜品',   color:'#D95F42', text:'#FAF4E7', items:['Simon牌蛋挞','酒酿小圆子','呆呆牌S\'mores','银耳羹','苹果姜茶/橘子茶','汤圆'] }
+  ];
+
+  const wheelItems = [];
+  categories.forEach(cat=>{
+    cat.items.forEach(name=>wheelItems.push({ name, color:cat.color, text:cat.text, cat:cat.name }));
+  });
+
+  const N = wheelItems.length;
+  const segAngle = 360 / N;
+
+  const canvas = document.getElementById('wheelCanvas');
+  const ctx = canvas.getContext('2d');
+  const size = canvas.width;
+  const cx = size/2, cy = size/2, r = size/2 - 6;
+
+  function drawWheel(){
+    ctx.clearRect(0,0,size,size);
+    wheelItems.forEach((item,i)=>{
+      const start = (-90 + i*segAngle) * Math.PI/180;
+      const end   = (-90 + (i+1)*segAngle) * Math.PI/180;
+
+      ctx.beginPath();
+      ctx.moveTo(cx,cy);
+      ctx.arc(cx,cy,r,start,end);
+      ctx.closePath();
+      ctx.fillStyle = item.color;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(250,244,231,0.5)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // text along radius
+      ctx.save();
+      ctx.translate(cx,cy);
+      ctx.rotate(start + (end-start)/2);
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = item.text;
+      ctx.font = '600 20px "Noto Sans SC", sans-serif';
+      ctx.fillText(item.name, r - 16, 0);
+      ctx.restore();
+    });
+  }
+  drawWheel();
+
+  // legend
+  const legendEl = document.getElementById('wheelLegend');
+  categories.forEach(cat=>{
+    const span = document.createElement('span');
+    span.innerHTML = '<i style="background:'+cat.color+'"></i>' + cat.name;
+    legendEl.appendChild(span);
+  });
+
+  // spin logic
+  const spinBtn = document.getElementById('spinBtn');
+  const resultEl = document.getElementById('wheelResult');
+  let currentRotation = 0;
+  let spinning = false;
+
+  spinBtn.addEventListener('click', ()=>{
+    if(spinning) return;
+    spinning = true;
+    spinBtn.disabled = true;
+    resultEl.classList.remove('show');
+
+    const extraSpins = 6 + Math.floor(Math.random()*3); // 6-8 full turns
+    const randomOffset = Math.random()*360;
+    const totalRotation = currentRotation + extraSpins*360 + randomOffset;
+
+    canvas.style.transform = 'rotate(' + totalRotation + 'deg)';
+    currentRotation = totalRotation;
+
+    setTimeout(()=>{
+      const finalAngle = ((currentRotation % 360) + 360) % 360;
+      const phi = (360 - finalAngle) % 360;
+      const index = Math.floor(phi / segAngle) % N;
+      const winner = wheelItems[index];
+
+      resultEl.textContent = '今晚就吃：' + winner.name + ' 🎉';
+      resultEl.classList.add('show');
+      spinBtn.disabled = false;
+      spinning = false;
+    }, 4600);
+  });
+
+  // subtle parallax: nudge each visible section's blob(s) vertically as user scrolls
+  const scroller = document.getElementById('scroller');
+  scroller.addEventListener('scroll', ()=>{
+    const y = scroller.scrollTop;
+    document.querySelectorAll('section').forEach(sec=>{
+      const offset = y - sec.offsetTop;
+      sec.querySelectorAll('.blob').forEach((b,i)=>{
+        const speed = 0.04 + (i%2)*0.02;
+        b.style.marginTop = (offset*speed*-1) + 'px';
+      });
+    });
+  });
+</script>
+
+</body>
+</html>
